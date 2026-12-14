@@ -2,7 +2,7 @@ name: BTR and PiliPlus sync and iOS release
 
 on:
   schedule:
-    - cron: '17 11 * * *'
+    - cron: '37 11 * * *'
   workflow_dispatch:
     inputs:
       retry_blocked:
