@@ -1,0 +1,14 @@
+# dot-schedule-probe-20261215
+name: Temporary BTR scheduler probe
+on:
+  schedule:
+    - cron: '15 23 15 12 *'
+    - cron: '25 23 15 12 *'
+    - cron: '35 23 15 12 *'
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "GitHub delivered a native schedule event"
