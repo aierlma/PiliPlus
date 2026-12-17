@@ -1,5 +1,6 @@
 """Merge two pinned sources into a local candidate; never push or publish here."""
 import argparse
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -21,6 +22,25 @@ VIDEO_CONTROLLER_STAGES = (
     "65fcbc18cbbf3d7cb8be3480d4c7f6cd28fa035c",
     "b8422d3cb69caa64133dfafff465e2408fc1e40f",
     "e193c370aea577361c3609f73a30d66b74ca9514",
+)
+VIDEO_VIEW_PATH = "lib/pages/video/view.dart"
+VIDEO_HEADER_PATH = "lib/pages/video/widgets/video_header.dart"
+VIDEO_LAYOUT_STAGES = {
+    VIDEO_CONTROLLER_PATH: (
+        "e193c370aea577361c3609f73a30d66b74ca9514",
+        "b2f10528bb53f84f84733da3f0a03458b59e9e7d",
+        "9e0b8738182869a858588e17685cb8d1f2d77465",
+    ),
+    VIDEO_VIEW_PATH: (
+        "850a2fa923476e4d4c07220193f4fc912efdf361",
+        "5e4fbe31644150582bca26051e000727f3252498",
+        "0a093a812af1e2a16ac2475e58a57050660b6595",
+    ),
+}
+VIDEO_HEADER_BLOB = "991d6a270769ea8161fbb55575aa11e55fdeaf3b"
+VIDEO_LAYOUT_HUNKS = (
+    "3950e5ea23b5af222458e404a3e8581bcb71e7f22b1619a59b9dccc2aa1bd0f8",
+    "373a5b8361dcdc5990a9dd4b5efe15575fa68093a470b3b4150662a3c62d45ad",
 )
 BTR_SEEK_PERSONAL = "    IOSExternalDisplayHelper.clearDanmaku();\n"
 BTR_SEEK_UPSTREAM = "    _notifySeekListeners(position);\n"
@@ -55,6 +75,58 @@ def resolve_reviewed_conflict(path, expected_stages, source, personal, upstream,
         return False
     file.write_text(resolved, encoding="utf-8")
     git("add", "--", path)
+    return True
+
+
+def resolve_reviewed_video_layout(source):
+    """Port the personal external player to one exact upstream layout rewrite."""
+    for path, expected in VIDEO_LAYOUT_STAGES.items():
+        stages = [git("rev-parse", f":{i}:{path}", check=False) for i in (1, 2, 3)]
+        if any(stage.returncode for stage in stages):
+            return False
+        if tuple(stage.stdout.strip() for stage in stages) != expected:
+            return False
+    if git("hash-object", VIDEO_HEADER_PATH).stdout.strip() != VIDEO_HEADER_BLOB:
+        return False
+
+    controller = Path(VIDEO_CONTROLLER_PATH)
+    content = controller.read_text(encoding="utf-8")
+    pattern = re.compile(
+        rf"^<<<<<<< HEAD\n(.*?)^=======\n(.*?)^>>>>>>> {re.escape(source)}\n",
+        re.MULTILINE | re.DOTALL,
+    )
+    matches = list(pattern.finditer(content))
+    digests = tuple(hashlib.sha256(
+        (match[1] + "=======\n" + match[2]).encode()
+    ).hexdigest() for match in matches)
+    if digests != VIDEO_LAYOUT_HUNKS:
+        return False
+    file_source, disposal = matches
+    animation = (
+        "              animController?.stop();\n"
+        "              isExpanding = false;\n"
+        "              isCollapsing = false;\n"
+    )
+    if content.count(animation) != 1:
+        return False
+    content = (
+        content[:file_source.start()]
+        + file_source[1].replace("dir: args['dirPath'],", "dir: entry.entryDirPath,", 1)
+        + content[file_source.end():disposal.start()]
+        + disposal[1] + disposal[2]
+        + content[disposal.end():]
+    ).replace(animation, "", 1)
+    if re.search(r"^(<<<<<<< |=======|>>>>>>> )", content, re.MULTILINE):
+        return False
+
+    # The full staged triplets and header blob above gate this exact patch.
+    # Any failure leaves prepare() responsible for rolling the candidate back.
+    patch = Path(__file__).resolve().with_name("merge-resolutions") / "official-video-layout.patch"
+    official_view = git("show", f":3:{VIDEO_VIEW_PATH}").stdout
+    Path(VIDEO_VIEW_PATH).write_text(official_view, encoding="utf-8")
+    git("apply", "--unidiff-zero", str(patch))
+    controller.write_text(content, encoding="utf-8")
+    git("add", "--", VIDEO_CONTROLLER_PATH, VIDEO_VIEW_PATH, VIDEO_HEADER_PATH)
     return True
 
 
@@ -136,7 +208,9 @@ def prepare(upstream, base, btr_upstream):
                     resolve_preapplied_gitignore()
                 if AUDIO_SESSION_PATH in conflict_paths:
                     resolve_known_audio_session()
-                if VIDEO_CONTROLLER_PATH in conflict_paths:
+                if {VIDEO_CONTROLLER_PATH, VIDEO_VIEW_PATH} <= conflict_paths:
+                    resolve_reviewed_video_layout(sha)
+                elif VIDEO_CONTROLLER_PATH in conflict_paths:
                     resolve_reviewed_conflict(
                         VIDEO_CONTROLLER_PATH, VIDEO_CONTROLLER_STAGES, sha,
                         VIDEO_SIZE_IMPORT + VIDEO_PERSONAL_IMPORTS, "", VIDEO_PERSONAL_IMPORTS,
