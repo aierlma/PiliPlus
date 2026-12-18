@@ -37,6 +37,18 @@ VIDEO_LAYOUT_STAGES = {
         "0a093a812af1e2a16ac2475e58a57050660b6595",
     ),
 }
+VIDEO_LAYOUT_COMPAT = {
+    "lib/pages/video/widgets/header_control.dart": (
+        "8a8c6e82f53519e4ff88ab01ce23f7872b6a52c2",
+        "                      showBottomSheet(\n",
+        "                      showBottomSheet_(\n",
+    ),
+    "lib/utils/ios/external_display_app.dart": (
+        "d4b152876400dca0ac5461dbdcddfb9a6c002c4f",
+        "                      size: size,\n",
+        "",
+    ),
+}
 VIDEO_HEADER_BLOB = "991d6a270769ea8161fbb55575aa11e55fdeaf3b"
 VIDEO_LAYOUT_HUNKS = (
     "3950e5ea23b5af222458e404a3e8581bcb71e7f22b1619a59b9dccc2aa1bd0f8",
@@ -89,6 +101,15 @@ def resolve_reviewed_video_layout(source):
     if git("hash-object", VIDEO_HEADER_PATH).stdout.strip() != VIDEO_HEADER_BLOB:
         return False
 
+    compatibility = {}
+    for path, (blob, old, new) in VIDEO_LAYOUT_COMPAT.items():
+        if git("hash-object", path).stdout.strip() != blob:
+            return False
+        original = Path(path).read_text(encoding="utf-8")
+        if original.count(old) != 1:
+            return False
+        compatibility[path] = original.replace(old, new, 1)
+
     controller = Path(VIDEO_CONTROLLER_PATH)
     content = controller.read_text(encoding="utf-8")
     pattern = re.compile(
@@ -125,8 +146,19 @@ def resolve_reviewed_video_layout(source):
     official_view = git("show", f":3:{VIDEO_VIEW_PATH}").stdout
     Path(VIDEO_VIEW_PATH).write_text(official_view, encoding="utf-8")
     git("apply", "--unidiff-zero", str(patch))
+    # The official controller no longer imports dart:ui, but the
+    # personal external-display path still uses PlatformDispatcher.
+    content = content.replace(
+        "import 'dart:io' show Platform, File;\n",
+        "import 'dart:io' show Platform, File;\n"
+        "import 'dart:ui' show PlatformDispatcher;\n",
+        1,
+    )
     controller.write_text(content, encoding="utf-8")
-    git("add", "--", VIDEO_CONTROLLER_PATH, VIDEO_VIEW_PATH, VIDEO_HEADER_PATH)
+    for path, updated in compatibility.items():
+        Path(path).write_text(updated, encoding="utf-8")
+    git("add", "--", VIDEO_CONTROLLER_PATH, VIDEO_VIEW_PATH, VIDEO_HEADER_PATH,
+        *compatibility)
     return True
 
 
