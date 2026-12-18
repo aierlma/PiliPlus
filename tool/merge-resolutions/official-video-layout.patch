@@ -1,0 +1,164 @@
+--- a/lib/pages/video/view.dart
++++ b/lib/pages/video/view.dart
+@@ -46,0 +47 @@
++import 'package:PiliPlus/pages/video/widgets/external_playback_header.dart';
+@@ -71,0 +73 @@
++import 'package:PiliPlus/utils/ios/external_seek.dart';
+@@ -85,0 +88 @@
++import 'package:piliplus_share/video_box_constraints.dart';
+@@ -237 +240,3 @@
+-      if (status.isPlaying && position.pixels != 0) {
++      if (status.isPlaying &&
++          !videoDetailController.externalDisplayConnected.value &&
++          position.pixels != 0) {
+@@ -482 +487,4 @@
+-    final backgroundColor = isPortrait && scrollRatio > 0
++    final casting = videoDetailController.externalDisplayConnected.value;
++    final backgroundColor = casting
++        ? colorScheme.surface
++        : isPortrait && scrollRatio > 0
+@@ -485 +493 @@
+-    if (isPortrait && scrollRatio >= 0.5) {
++    if (casting || (isPortrait && scrollRatio >= 0.5)) {
+@@ -502,0 +511,5 @@
++    if (videoDetailController.externalDisplayConnected.value) {
++      videoDetailController.tmpVideoHeight = null;
++      return videoDetailController.lastPinnedHeight =
++          ExternalPlaybackHeader.compactHeight;
++    }
+@@ -515 +528 @@
+-  List<Widget> _headerSliverBuilder(bool isPipMode) {
++  List<Widget> _headerSliverBuilder(bool isPipMode, bool casting) {
+@@ -522 +535,2 @@
+-        child: videoPlayer(),
++        compactHeight: casting ? ExternalPlaybackHeader.compactHeight : null,
++        child: _portraitPlayer(casting),
+@@ -528,0 +543 @@
++    final casting = videoDetailController.externalDisplayConnected.value;
+@@ -540 +555 @@
+-        headerSliverBuilder: (_, _) => _headerSliverBuilder(isPipMode),
++        headerSliverBuilder: (_, _) => _headerSliverBuilder(isPipMode, casting),
+@@ -1496,0 +1512,33 @@
++  // Reparent the same source while the phone switches to the compact remote.
++  final _portraitPlayerKey = GlobalKey();
++
++  Widget _portraitPlayer(bool casting) {
++    final source = KeyedSubtree(
++      key: _portraitPlayerKey,
++      child: _videoPlayerContent(),
++    );
++    if (!casting) return source;
++    return LayoutBuilder(
++      builder: (context, constraints) {
++        final detail = videoDetailController;
++        final player = detail.plPlayerController;
++        return ExternalPlaybackHeader(
++          connected: true,
++          playing: player.playerStatus.isPlaying,
++          videoSize: Size(
++            constraints.maxWidth,
++            constraints is VideoBoxConstraints
++                ? constraints.videoHeight
++                : constraints.maxHeight,
++          ),
++          player: source,
++          overlay: const SizedBox.shrink(),
++          onBack: Get.back,
++          onTogglePlayback: () =>
++              player.playerStatus.isPlaying ? player.pause() : player.play(),
++          onShowControls: detail.onCast,
++        );
++      },
++    );
++  }
++
+@@ -1497,0 +1546,35 @@
++    final source = _videoPlayerContent();
++    return Obx(() {
++      final detail = videoDetailController;
++      final player = detail.plPlayerController;
++      return ExternalPlaybackPanel(
++        connected: detail.externalDisplayConnected.value,
++        playing: player.playerStatus.isPlaying,
++        player: source,
++        position: Duration(seconds: player.position.value),
++        duration: Duration(seconds: player.duration.value),
++        danmaku: player.enableShowDanmaku.value,
++        danmakuScale: detail.externalDanmakuScale.value,
++        subtitles: [
++          '关闭',
++          for (final item in detail.subtitles) item.lanDoc ?? item.lan,
++        ],
++        subtitleIndex: detail.vttSubtitlesIndex.value.clamp(
++          0,
++          detail.subtitles.length,
++        ),
++        onBack: Get.back,
++        onShowControls: detail.onCast,
++        onTogglePlayback: () =>
++            player.playerStatus.isPlaying ? player.pause() : player.play(),
++        onSeek: (value) => seekExternalPlayback(player.seekTo, value),
++        onToggleDanmaku: player.enableShowDanmaku.toggle,
++        onSubtitle: detail.setSubtitle,
++        onDanmakuScale: detail.setExternalDanmakuScale,
++        onSaveDanmakuScale: (value) =>
++            detail.setExternalDanmakuScale(value, save: true),
++      );
++    });
++  }
++
++  Widget _videoPlayerContent() {
+--- a/lib/pages/video/widgets/video_header.dart
++++ b/lib/pages/video/widgets/video_header.dart
+@@ -43,0 +44 @@
++    this.compactHeight,
+@@ -50,0 +52 @@
++  final double? compactHeight;
+@@ -58,0 +61 @@
++      compactHeight: compactHeight,
+@@ -70 +73,2 @@
+-      ..isFullScreen = isFullScreen;
++      ..isFullScreen = isFullScreen
++      ..compactHeight = compactHeight;
+@@ -80 +84,9 @@
+-  });
++    required double? compactHeight,
++  }) : _compactHeight = compactHeight;
++
++  double? _compactHeight;
++  set compactHeight(double? value) {
++    if (_compactHeight == value) return;
++    _compactHeight = value;
++    markNeedsLayout();
++  }
+@@ -137 +149,29 @@
+-    if (isFullScreen) {
++    if (_compactHeight case final height?) {
++      _initIfNeeded(constraints);
++      final sourceHeight = isFullScreen
++          ? constraints.viewportMainAxisExtent
++          : _videoHeight;
++      child!.layout(
++        VideoBoxConstraints.tightFor(
++          width: constraints.crossAxisExtent,
++          height: height,
++          videoHeight: sourceHeight,
++          minVideoHeight: _minVideoHeight,
++        ),
++      );
++      final visible = calculatePaintOffset(constraints, from: 0.0, to: height);
++      geometry = SliverGeometry(
++        scrollExtent: height,
++        paintOrigin: constraints.overlap,
++        paintExtent: math.min(
++          height,
++          math.max(0.0, constraints.remainingPaintExtent - constraints.overlap),
++        ),
++        layoutExtent: math.min(
++          visible,
++          math.max(0.0, constraints.remainingPaintExtent - constraints.overlap),
++        ),
++        maxPaintExtent: height,
++        maxScrollObstructionExtent: height,
++      );
++    } else if (isFullScreen) {

@@ -6,6 +6,7 @@ on:
     paths:
       - .gitignore
       - tool/prepare_btr_sync.py
+      - tool/merge-resolutions/official-video-layout.patch
       - tool/tests/fixtures/audio_session_official.txt
       - tool/tests/fixtures/video_offline_sync_test.dart.txt
       - tool/tests/run_audio_session_contract.py
@@ -42,7 +43,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     env:
-      UPSTREAM: 217fb54f51f6764176319bbdedab2a7522d75401
+      UPSTREAM: b361d3e80baaa4471d06229574159303a4929a19
       BTR_UPSTREAM: e133cd90fe3a518aa986e58145912d21bfe8706f
     steps:
       - uses: actions/checkout@v7
