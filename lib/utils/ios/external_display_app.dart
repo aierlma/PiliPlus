@@ -155,7 +155,6 @@ class _ExternalDisplayAppState extends State<ExternalDisplayApp>
                         _syncPlayback();
                       },
                       option: externalDanmakuOptions(_options),
-                      size: size,
                     ),
                   ),
                 ),

@@ -9,7 +9,6 @@ import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
 import 'package:PiliPlus/utils/danmaku_utils.dart';
 import 'package:PiliPlus/utils/ios/external_display_helper.dart';
 import 'package:canvas_danmaku/canvas_danmaku.dart';
-import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 传入播放器控制器，监听播放进度，加载对应弹幕
@@ -19,7 +18,6 @@ class PlDanmaku extends StatefulWidget {
   final bool isPipMode;
   final bool isFullScreen;
   final bool isFileSource;
-  final Size size;
 
   const PlDanmaku({
     super.key,
@@ -28,7 +26,6 @@ class PlDanmaku extends StatefulWidget {
     this.isPipMode = false,
     required this.isFullScreen,
     required this.isFileSource,
-    required this.size,
   });
 
   @override
@@ -77,6 +74,9 @@ class _PlDanmakuState extends State<PlDanmaku> {
           speed: playerController.playbackSpeed,
         ),
       );
+    }
+    if (widget.cid != oldWidget.cid) {
+      _plDanmakuController.reset(widget.cid);
     }
   }
 
@@ -196,20 +196,11 @@ class _PlDanmakuState extends State<PlDanmaku> {
       notFullscreen: widget.notFullscreen,
       speed: playerController.playbackSpeed,
     );
-    return Obx(
-      () => AnimatedOpacity(
-        opacity: playerController.enableShowDanmaku.value
-            ? playerController.danmakuOpacity.value
-            : 0,
-        duration: const Duration(milliseconds: 100),
-        child: DanmakuScreen<DanmakuExtra>(
-          createdController: (e) {
-            playerController.danmakuController = _controller = e;
-          },
-          option: option,
-          size: widget.size,
-        ),
-      ),
+    return DanmakuScreen<DanmakuExtra>(
+      createdController: (e) {
+        playerController.danmakuController = _controller = e;
+      },
+      option: option,
     );
   }
 }
