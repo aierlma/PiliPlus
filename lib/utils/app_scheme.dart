@@ -205,16 +205,6 @@ abstract final class PiliScheme {
             bool hasMatch = _onPushDynDetail(uri, off);
             return hasMatch;
           case 'search':
-            final keyword = uri.queryParameters['keyword'];
-            if (keyword != null) {
-              PageUtils.toDupNamed(
-                '/searchResult',
-                parameters: {'keyword': keyword},
-                off: off,
-              );
-              return true;
-            }
-            Get.toNamed('/search');
             return true;
           case 'article':
             // bilibili://article/40679479?jump_opus=1&jump_opus_type=1&opus_type=article&h5awaken=random
@@ -583,17 +573,7 @@ abstract final class PiliScheme {
       launchURL();
       return false;
     } else if (host.contains(bilibili_search)) {
-      String? keyword = uri.queryParameters['keyword'];
-      if (keyword != null) {
-        PageUtils.toDupNamed(
-          '/searchResult',
-          parameters: {'keyword': keyword},
-          off: off,
-        );
-        return true;
-      }
-      launchURL();
-      return false;
+      return true; // Consume search links without opening a WebView.
     } else if (host.contains(bilibili_music)) {
       // music.bilibili.com/pc/music-detail?music_id=MA***
       // music.bilibili.com/h5-music-detail?music_id=MA***
