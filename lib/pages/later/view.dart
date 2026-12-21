@@ -9,7 +9,6 @@ import 'package:PiliPlus/models/common/later_view_type.dart';
 import 'package:PiliPlus/models_new/later/list.dart';
 import 'package:PiliPlus/pages/later/base_controller.dart';
 import 'package:PiliPlus/pages/later/controller.dart';
-import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
@@ -167,23 +166,6 @@ class _LaterPageState extends State<LaterPage>
       child: AppBar(
         title: const Text('稍后再看'),
         actions: [
-          IconButton(
-            tooltip: '搜索',
-            onPressed: () {
-              final mid = Accounts.main.mid;
-              Get.toNamed(
-                '/laterSearch',
-                arguments: {
-                  'type': 0,
-                  'mediaId': mid,
-                  'mid': mid,
-                  'title': '稍后再看',
-                  'count': _baseCtr.counts[LaterViewType.all.index],
-                },
-              );
-            },
-            icon: const Icon(Icons.search),
-          ),
           Builder(
             key: _sortKey,
             builder: (context) {

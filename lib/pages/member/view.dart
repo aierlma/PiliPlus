@@ -362,13 +362,6 @@ class _MemberPageState extends State<MemberPage> {
   List<Widget> _actions() => [
     if (_userController.reserves?.isNotEmpty ?? false)
       _reserveBtn(_userController.reserves!),
-    IconButton(
-      tooltip: '搜索',
-      onPressed: () => Get.toNamed(
-        '/memberSearch?mid=$_mid&uname=${_userController.username}',
-      ),
-      icon: const Icon(Icons.search_outlined),
-    ),
     PopupMenuButton(
       icon: const Icon(Icons.more_vert),
       itemBuilder: (_) => <PopupMenuEntry>[

@@ -87,7 +87,7 @@ class _SettingPageState extends State<SettingPage> {
     ),
     _SettingsModel(
       type: .extraSetting,
-      subtitle: '震动、搜索、收藏、ai、评论、动态、代理、更新检查等',
+      subtitle: '震动、收藏、ai、评论、动态、代理、更新检查等',
       icon: Icon(Icons.extension_outlined),
     ),
     _SettingsModel(
@@ -165,7 +165,6 @@ class _SettingPageState extends State<SettingPage> {
       slivers: [
         SliverList.list(
           children: [
-            _buildSearchItem(theme),
             ..._items
                 .take(_items.length - 1)
                 .map(
@@ -286,40 +285,4 @@ class _SettingPageState extends State<SettingPage> {
       },
     );
   }
-
-  Widget _buildSearchItem(ThemeData theme) => Padding(
-    padding: const EdgeInsets.only(
-      left: 16,
-      right: 16,
-      bottom: 8,
-    ),
-    child: Material(
-      color: theme.colorScheme.onInverseSurface,
-      borderRadius: const BorderRadius.all(Radius.circular(50)),
-      child: InkWell(
-        onTap: () => Get.toNamed('/settingsSearch'),
-        borderRadius: const BorderRadius.all(Radius.circular(50)),
-        child: const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8),
-          child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  size: 18,
-                  applyTextScaling: true,
-                  Icons.search,
-                ),
-                Text(
-                  ' 搜索',
-                  style: TextStyle(height: 1),
-                  strutStyle: StrutStyle(height: 1, leading: 0),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }

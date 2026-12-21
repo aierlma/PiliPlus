@@ -21,7 +21,6 @@ import 'package:PiliPlus/pages/dynamics_mention/controller.dart';
 import 'package:PiliPlus/pages/emote/controller.dart';
 import 'package:PiliPlus/pages/emote/view.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
-import 'package:PiliPlus/pages/video/reply_search_item/view.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:PiliPlus/utils/latex_to_unicode.dart';
@@ -278,22 +277,6 @@ class _ReplyPageState extends CommonRichTextPubPageState<ReplyPage> {
         padding: const EdgeInsets.only(left: 12, bottom: 12, right: 12),
         gridDelegate: gridDelegate,
         children: [
-          item(
-            onTap: () async {
-              final ({String title, String url})? res = await Get.to(
-                ReplySearchPage(type: widget.replyType, oid: widget.oid),
-              );
-              if (res != null) {
-                onInsertText(
-                  '${res.title} ',
-                  RichTextType.common,
-                  rawText: '${res.url} ',
-                );
-              }
-            },
-            icon: Icon(Icons.post_add, size: 28, color: color),
-            title: '插入内容',
-          ),
           if (heroTag != null) ...[
             // if (isRoot)
             //   item(

@@ -81,7 +81,6 @@ class _MainAppState extends PopScopeState<MainApp>
     addObserverMobile(this);
     _mainController
       ..checkUnreadDynamic()
-      ..checkDefaultSearch(true)
       ..checkUnread(_mainController.useBottomNav);
     super.didPopNext();
   }
@@ -97,7 +96,6 @@ class _MainAppState extends PopScopeState<MainApp>
     if (state == AppLifecycleState.resumed) {
       _mainController
         ..checkUnreadDynamic()
-        ..checkDefaultSearch(true)
         ..checkUnread(_mainController.useBottomNav);
     }
   }
@@ -255,7 +253,7 @@ class _MainAppState extends PopScopeState<MainApp>
                   backgroundColor: Colors.transparent,
                   onDestinationSelected: _mainController.setIndex,
                   selectedIndex: _mainController.selectedIndex.value,
-                  header: Expanded(flex: 4, child: userAndSearchVertical()),
+                  header: Expanded(flex: 4, child: userActionsVertical()),
                   tilePadding: const .symmetric(vertical: 5, horizontal: 12),
                   indicatorShape: _mainController.hideSideBarLabel
                       ? const RoundedRectangleBorder(
@@ -291,7 +289,7 @@ class _MainAppState extends PopScopeState<MainApp>
         () => NavigationRail(
           groupAlignment: 0.5,
           labelType: _mainController.hideSideBarLabel ? .none : .selected,
-          leading: userAndSearchVertical(),
+          leading: userActionsVertical(),
           backgroundColor: Colors.transparent,
           onDestinationSelected: _mainController.setIndex,
           selectedIndex: _mainController.selectedIndex.value,
@@ -310,7 +308,7 @@ class _MainAppState extends PopScopeState<MainApp>
     return Container(
       width: 80,
       margin: .only(top: 12 + _padding.top, left: _padding.left),
-      child: userAndSearchVertical(),
+      child: userActionsVertical(),
     );
   }
 
@@ -403,20 +401,12 @@ class _MainAppState extends PopScopeState<MainApp>
         : icon;
   }
 
-  Widget userAndSearchVertical() {
+  Widget userActionsVertical() {
     return Column(
       children: [
         userAvatar(colorScheme: _colorScheme, mainController: _mainController),
         const SizedBox(height: 8),
         msgBadge(_mainController),
-        IconButton(
-          tooltip: '搜索',
-          icon: const Icon(
-            Icons.search_outlined,
-            semanticLabel: '搜索',
-          ),
-          onPressed: () => Get.toNamed('/search'),
-        ),
       ],
     );
   }

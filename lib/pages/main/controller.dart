@@ -241,21 +241,6 @@ class MainController extends GetxController
     selectedIndex.value = math.max(0, navigationBars.indexOf(defPage));
   }
 
-  void checkDefaultSearch([bool shouldCheck = false]) {
-    if (hasHome && homeController.enableSearchWord) {
-      if (shouldCheck &&
-          navigationBars[selectedIndex.value] != NavigationBarType.home) {
-        return;
-      }
-      int now = DateTime.now().millisecondsSinceEpoch;
-      if (now - homeController.lateCheckSearchAt >= _period) {
-        homeController
-          ..lateCheckSearchAt = now
-          ..querySearchDefault();
-      }
-    }
-  }
-
   void checkUnread([bool shouldCheck = false]) {
     if (accountService.isLogin.value &&
         hasHome &&
@@ -301,7 +286,6 @@ class MainController extends GetxController
         controller.jumpToPage(value);
       }
       if (currentNav == NavigationBarType.home) {
-        checkDefaultSearch();
         checkUnread();
       } else if (currentNav == NavigationBarType.dynamics) {
         setDynCount();

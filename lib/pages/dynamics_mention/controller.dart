@@ -4,15 +4,9 @@ import 'package:PiliPlus/models_new/dynamic/dyn_mention/group.dart';
 import 'package:PiliPlus/models_new/dynamic/dyn_mention/item.dart';
 import 'package:PiliPlus/pages/common/common_list_controller.dart';
 import 'package:get/get.dart';
-import 'package:material_ui/material_ui.dart';
 
 class DynMentionController
     extends CommonListController<List<MentionGroup>?, MentionGroup> {
-  final focusNode = FocusNode();
-  final controller = TextEditingController();
-
-  final RxBool enableClear = false.obs;
-
   final RxBool showBtn = false.obs;
   Set<MentionItem>? mentionList;
 
@@ -35,12 +29,10 @@ class DynMentionController
 
   @override
   Future<LoadingState<List<MentionGroup>?>> customGetData() =>
-      DynamicsHttp.dynMention(keyword: controller.text);
+      DynamicsHttp.dynMention(keyword: '');
 
   @override
   void onClose() {
-    focusNode.dispose();
-    controller.dispose();
     mentionList?.clear();
     mentionList = null;
     super.onClose();

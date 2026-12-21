@@ -116,16 +116,6 @@ class _FollowPageState extends State<FollowPage>
               icon: const Icon(Icons.sort),
               tooltip: '分组排序',
             ),
-            IconButton(
-              onPressed: () => Get.toNamed(
-                '/followSearch',
-                arguments: {
-                  'mid': _followController.mid,
-                },
-              ),
-              icon: const Icon(Icons.search_outlined),
-              tooltip: '搜索',
-            ),
             PopupMenuButton(
               icon: const Icon(Icons.more_vert),
               itemBuilder: (context) => [

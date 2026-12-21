@@ -313,30 +313,7 @@ class _Preview extends StatelessWidget {
           padding: const .fromLTRB(14, 8, 14, 0),
           child: Row(
             children: [
-              Expanded(
-                child: SizedBox(
-                  height: 44,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: const .all(.circular(25)),
-                      color: colorScheme.onSecondaryContainer.withValues(
-                        alpha: 0.05,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const SizedBox(width: 14),
-                        Icon(
-                          Icons.search_outlined,
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 4),
+              const Spacer(),
               IconButton(
                 onPressed: () {},
                 icon: const Icon(Icons.notifications_none),

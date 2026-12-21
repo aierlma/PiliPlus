@@ -119,16 +119,6 @@ TextSpan? richNode(
               TextSpan(
                 text: i.origText,
                 style: style,
-                recognizer: NoDeadlineTapGestureRecognizer()
-                  ..onTap = () => Get.toNamed(
-                    '/searchResult',
-                    parameters: {
-                      'keyword': i.origText!.substring(
-                        1,
-                        i.origText!.length - 1,
-                      ),
-                    },
-                  ),
               ),
             );
             break;

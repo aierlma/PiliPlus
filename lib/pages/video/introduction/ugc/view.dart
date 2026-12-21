@@ -1004,10 +1004,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                     '/dynTopic',
                     parameters: {'id': item.tagId!.toString()},
                   ),
-                  _ => (tagName) => Get.toNamed(
-                    '/searchResult',
-                    parameters: {'keyword': tagName},
-                  ),
+                  _ => null,
                 },
                 onLongPress: Utils.copyText,
               ),

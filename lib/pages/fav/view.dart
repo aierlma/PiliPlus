@@ -97,33 +97,6 @@ class _FavPageState extends State<FavPage> with SingleTickerProviderStateMixin {
                   )
                 : const SizedBox.shrink(),
           ),
-          Obx(
-            () => _showVideoFavMenu.value
-                ? IconButton(
-                    onPressed: () {
-                      if (_favController.loadingState.value case Success(
-                        :final response,
-                      )) {
-                        try {
-                          final item = response!.first;
-                          Get.toNamed(
-                            '/favSearch',
-                            arguments: {
-                              'type': 1,
-                              'mediaId': item.id,
-                              'title': item.title,
-                              'count': item.mediaCount,
-                              'isOwner': true,
-                            },
-                          );
-                        } catch (_) {}
-                      }
-                    },
-                    icon: const Icon(Icons.search_outlined),
-                    tooltip: '搜索',
-                  )
-                : const SizedBox.shrink(),
-          ),
           const SizedBox(width: 6),
         ],
       ),

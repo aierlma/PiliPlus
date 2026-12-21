@@ -12,7 +12,6 @@ import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/sponsor_block/skip_type.dart';
 import 'package:PiliPlus/pages/common/slide/common_slide_page.dart';
-import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/services/download/download_service.dart';
@@ -116,18 +115,6 @@ List<SettingsModel> get extraSettings => [
     defaultVal: false,
     needReboot: true,
   ),
-  const SwitchModel(
-    title: '搜索建议',
-    leading: Icon(Icons.search),
-    setKey: SettingBoxKey.searchSuggestion,
-    defaultVal: true,
-  ),
-  const SwitchModel(
-    title: '记录搜索历史',
-    leading: Icon(Icons.history),
-    setKey: SettingBoxKey.recordSearchHistory,
-    defaultVal: true,
-  ),
   SwitchModel(
     title: '预览 Live Photo',
     subtitle: '开启则以视频形式预览 Live Photo，否则预览静态图片',
@@ -181,30 +168,6 @@ List<SettingsModel> get extraSettings => [
     leading: Icon(Icons.data_thresholding_outlined),
     setKey: SettingBoxKey.enableHotKey,
     defaultVal: true,
-  ),
-  const SwitchModel(
-    title: '搜索发现',
-    subtitle: '是否展示「搜索发现」',
-    leading: Icon(Icons.search_outlined),
-    setKey: SettingBoxKey.enableSearchRcmd,
-    defaultVal: true,
-  ),
-  SwitchModel(
-    title: '搜索默认词',
-    subtitle: '是否展示搜索框默认词',
-    leading: const Icon(Icons.whatshot_outlined),
-    setKey: SettingBoxKey.enableSearchWord,
-    defaultVal: false,
-    onChanged: (val) {
-      try {
-        final controller = Get.find<HomeController>()..enableSearchWord = val;
-        if (val) {
-          controller.querySearchDefault();
-        } else {
-          controller.defaultSearch.value = '';
-        }
-      } catch (_) {}
-    },
   ),
   const SwitchModel(
     title: '快速收藏',

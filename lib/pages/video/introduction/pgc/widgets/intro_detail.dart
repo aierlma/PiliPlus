@@ -198,10 +198,6 @@ class _IntroDetailState extends State<PgcIntroPanel>
                         (item) => SearchText(
                           fontSize: 13,
                           text: item.tagName!,
-                          onTap: (tagName) => Get.toNamed(
-                            '/searchResult',
-                            parameters: {'keyword': tagName},
-                          ),
                           onLongPress: Utils.copyText,
                         ),
                       )

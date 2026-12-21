@@ -6,32 +6,17 @@ Widget scMenuBuilder(
 ) {
   final buttonItems = state.contextMenuButtonItems;
   if (state.isUncollapsed) {
-    buttonItems
-      ..insertOrAdd(
-        3,
-        ContextMenuButtonItem(
-          label: '视频',
-          onPressed: () {
-            state.onMenuPressed(
-              (text) => PiliScheme.videoPush(null, text),
-            );
-          },
-        ),
-      )
-      ..insertOrAdd(
-        4,
-        ContextMenuButtonItem(
-          label: '搜索',
-          onPressed: () {
-            state.onMenuPressed(
-              (text) => Get.toNamed(
-                '/searchResult',
-                parameters: {'keyword': text},
-              ),
-            );
-          },
-        ),
-      );
+    buttonItems.insertOrAdd(
+      3,
+      ContextMenuButtonItem(
+        label: '视频',
+        onPressed: () {
+          state.onMenuPressed(
+            (text) => PiliScheme.videoPush(null, text),
+          );
+        },
+      ),
+    );
   }
   return AdaptiveTextSelectionToolbar.buttonItems(
     buttonItems: buttonItems,

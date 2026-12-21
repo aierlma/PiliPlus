@@ -156,11 +156,6 @@ class _HistoryPageState extends State<HistoryPage>
   AppBar get _buildAppBar => AppBar(
     title: const Text('观看记录'),
     actions: [
-      IconButton(
-        tooltip: '搜索',
-        onPressed: () => Get.toNamed('/historySearch'),
-        icon: const Icon(Icons.search_outlined),
-      ),
       PopupMenuButton(
         itemBuilder: (_) => [
           PopupMenuItem(

@@ -10,7 +10,6 @@ import 'package:PiliPlus/models_new/live/live_area_list/area_item.dart';
 import 'package:PiliPlus/pages/live_area_detail/child/controller.dart';
 import 'package:PiliPlus/pages/live_area_detail/child/view.dart';
 import 'package:PiliPlus/pages/live_area_detail/controller.dart';
-import 'package:PiliPlus/pages/live_search/view.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,13 +54,6 @@ class _LiveAreaDetailPageState extends State<LiveAreaDetailPage> {
     return SimpleScaffold(
       appBar: AppBar(
         title: Text(widget.parentName),
-        actions: [
-          IconButton(
-            onPressed: () => Get.to(const LiveSearchPage()),
-            icon: const Icon(Icons.search),
-          ),
-          const SizedBox(width: 16),
-        ],
       ),
       body: ViewSafeArea.horizontal(
         child: Obx(() => _buildBody(_controller.loadingState.value)),

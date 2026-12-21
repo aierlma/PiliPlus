@@ -229,7 +229,6 @@ class ReplyItemGrpc extends StatelessWidget {
 
   static final _voteRegExp = RegExp(r"^\{vote:\d+?\}$");
   static final _timeRegExp = RegExp(r'^(?:\d+[:：])?\d+[:：]\d+$');
-  static bool enableWordRe = Pref.enableWordRe;
   static int? replyLengthLimit = Pref.replyLengthLimit;
 
   void _showMore(BuildContext context) => showModalBottomSheet(
@@ -832,7 +831,7 @@ class ReplyItemGrpc extends StatelessWidget {
     }
 
     void addUrl(String matchStr, Url url, {bool addPlainText = false}) {
-      if (url.extra.isWordSearch && !enableWordRe) {
+      if (url.extra.isWordSearch) {
         if (addPlainText) {
           addPlainTextSpan(matchStr);
         }
@@ -877,14 +876,7 @@ class ReplyItemGrpc extends StatelessWidget {
                   PageUtils.handleWebview(matchStr);
                 }
               } else {
-                if (url.extra.isWordSearch) {
-                  Get.toNamed(
-                    '/searchResult',
-                    parameters: {'keyword': url.title},
-                  );
-                } else {
-                  PageUtils.handleWebview(matchStr);
-                }
+                PageUtils.handleWebview(matchStr);
               }
             },
         ),
@@ -998,14 +990,6 @@ class ReplyItemGrpc extends StatelessWidget {
             spanChildren.add(
               TextSpan(
                 text: matchStr,
-                style: TextStyle(color: colorScheme.primary),
-                recognizer: NoDeadlineTapGestureRecognizer()
-                  ..onTap = () {
-                    Get.toNamed(
-                      '/searchResult',
-                      parameters: {'keyword': topic},
-                    );
-                  },
               ),
             );
           } else if (Constants.urlRegex.hasMatch(matchStr)) {

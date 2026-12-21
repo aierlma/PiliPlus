@@ -147,23 +147,6 @@ class _FavDetailPageState extends State<FavDetailPage>
 
   List<Widget> _actions(ThemeData theme) {
     return [
-      IconButton(
-        tooltip: '搜索',
-        onPressed: () {
-          final folderInfo = controller.folderInfo.value;
-          Get.toNamed(
-            '/favSearch',
-            arguments: {
-              'type': 0,
-              'mediaId': int.parse(mediaId),
-              'title': folderInfo.title,
-              'count': folderInfo.mediaCount,
-              'isOwner': controller.isOwner,
-            },
-          );
-        },
-        icon: const Icon(Icons.search_outlined),
-      ),
       Obx(() {
         final attr = controller.folderInfo.value.attr;
         return attr == -1 || !BiliUtils.isPublicFav(attr)
